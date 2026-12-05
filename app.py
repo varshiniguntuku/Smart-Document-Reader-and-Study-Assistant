@@ -43,7 +43,7 @@ except ImportError:
     PDF_EXPORT_AVAILABLE = False
 
 app = Flask(__name__)
-app.secret_key = "super_secret_key"
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 
 # ---------------- GROQ ----------------
