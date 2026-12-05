@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<script>
+(function(){var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();
+</script>
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare – SmartDoc AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4ff; --card:rgba(255,255,255,0.9); --text:#0f172a; --muted:#64748b;
+  --border:rgba(15,23,42,0.08); --navbar-bg:rgba(240,244,255,0.9);
+  --input-bg:rgba(255,255,255,0.9); --result-bg:rgba(248,250,252,0.9);
+}
+[data-theme="dark"]{
+  --bg:#080c14; --card:rgba(15,23,42,0.8); --text:#f1f5f9; --muted:#64748b;
+  --border:rgba(255,255,255,0.07); --navbar-bg:rgba(8,12,20,0.9);
+  --input-bg:rgba(255,255,255,0.04); --result-bg:rgba(15,23,42,0.9);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background 0.4s,color 0.4s; }
+.bg-grid{ position:fixed; inset:0; z-index:0; background-image:linear-gradient(rgba(99,102,241,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.04) 1px,transparent 1px); background-size:60px 60px; }
+.orb{ position:fixed; border-radius:50%; filter:blur(100px); z-index:0; pointer-events:none; }
+.orb1{ width:500px; height:500px; background:rgba(239,68,68,0.07); top:-150px; right:-150px; }
+.orb2{ width:400px; height:400px; background:rgba(245,158,11,0.06); bottom:-150px; left:-150px; }
+
+.navbar{
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; height:64px;
+  background:var(--navbar-bg); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-brand{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-icon{ width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.nav-name{ font-size:17px; font-weight:800; color:var(--text); letter-spacing:-0.5px; }
+.nav-name span{ color:#818cf8; }
+.nav-right{ display:flex; gap:10px; }
+.nav-btn{ padding:8px 16px; border-radius:10px; background:rgba(99,102,241,0.06); border:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:600; text-decoration:none; transition:0.2s; }
+.nav-btn:hover{ background:rgba(99,102,241,0.12); color:var(--text); }
+
+.main{ position:relative; z-index:1; max-width:900px; margin:0 auto; padding:40px 40px 80px; }
+
+.page-header{ margin-bottom:36px; }
+.page-header h1{ font-size:40px; font-weight:900; letter-spacing:-2px; margin-bottom:8px; }
+.page-header p{ color:#475569; font-size:15px; }
+
+.upload-card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:20px; padding:32px; margin-bottom:24px;
+}
+.upload-card h3{ font-size:16px; font-weight:700; color:var(--text); margin-bottom:20px; }
+.upload-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.upload-field label{ display:block; font-size:12px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+.upload-field input{
+  width:100%; padding:12px 14px;
+  background:var(--input-bg); border:1px solid var(--border);
+  border-radius:12px; color:var(--text); font-size:14px; font-family:'Inter',sans-serif; outline:none; transition:0.2s;
+}
+.upload-field input:focus{ border-color:rgba(99,102,241,0.4); }
+
+.compare-btn{
+  width:100%; padding:15px; border:none; border-radius:14px;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);
+  color:white; font-size:15px; font-weight:700; cursor:pointer;
+  font-family:'Inter',sans-serif; transition:all 0.3s;
+  box-shadow:0 8px 24px rgba(239,68,68,0.25);
+}
+.compare-btn:hover{ transform:translateY(-2px); box-shadow:0 16px 32px rgba(239,68,68,0.35); }
+
+.processing{
+  display:none; text-align:center; padding:24px;
+  color:#94a3b8; font-size:14px;
+}
+.spinner{ width:32px; height:32px; border:3px solid rgba(245,158,11,0.2); border-top-color:#f59e0b; border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 12px; }
+@keyframes spin{ 100%{transform:rotate(360deg);} }
+
+.error-box{
+  background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2);
+  color:#f87171; padding:14px 18px; border-radius:14px; margin-bottom:20px; font-size:14px; font-weight:600;
+}
+
+.result-card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:20px; padding:32px;
+}
+.result-card h3{ font-size:16px; font-weight:700; color:#a5b4fc; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+.result-text{ font-size:14px; line-height:1.9; color:var(--muted); white-space:pre-wrap; }
+
+@media(max-width:600px){ .main{ padding:24px 20px 60px; } .navbar{ padding:0 20px; } .upload-grid{ grid-template-columns:1fr; } .page-header h1{ font-size:30px; } }
+
+.theme-toggle-btn{
+  width:34px; height:34px; border-radius:9px;
+  border:1px solid var(--border); background:var(--card);
+  color:var(--text); cursor:pointer; font-size:15px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s; flex-shrink:0;
+}
+.theme-toggle-btn:hover{ background:rgba(99,102,241,0.1); }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav class="navbar">
+  <a href="/home" class="nav-brand">
+    <div class="nav-icon">✦</div>
+    <div class="nav-name">SmartDoc <span>AI</span></div>
+  </a>
+  <div class="nav-right">
+    <a href="/home" class="nav-btn">← Dashboard</a>
+    <button class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()">&#9728;</button>
+    <a href="/logout" class="nav-btn">Sign out</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>🔀 Compare Docs</h1>
+    <p>Upload two PDFs and get an AI-powered difference analysis</p>
+  </div>
+
+  {% if error %}
+  <div class="error-box">⚠ {{ error }}</div>
+  {% endif %}
+
+  <div class="upload-card">
+    <h3>Upload Two Documents</h3>
+    <form method="POST" enctype="multipart/form-data" id="compareForm">
+      <div class="upload-grid">
+        <div class="upload-field">
+          <label>Document 1</label>
+          <input type="file" name="pdf1" accept=".pdf" required>
+        </div>
+        <div class="upload-field">
+          <label>Document 2</label>
+          <input type="file" name="pdf2" accept=".pdf" required>
+        </div>
+      </div>
+      <button type="submit" class="compare-btn" id="compareBtn">🔍 Compare Documents</button>
+    </form>
+    <div class="processing" id="processing">
+      <div class="spinner"></div>
+      Analyzing documents with AI...
+    </div>
+  </div>
+
+  {% if result %}
+  <div class="result-card">
+    <h3>📊 Comparison Result</h3>
+    <div class="result-text">{{ result }}</div>
+  </div>
+  {% endif %}
+</div>
+
+
+
+
+
+
+<script>
+function toggleTheme(){
+  var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",n);
+  localStorage.setItem("theme",n);
+  document.querySelectorAll("#themeBtn,.theme-toggle-btn,.theme-btn").forEach(function(b){b.innerHTML=n==="dark"?"&#9728;":"&#9790;";});
+}
+(function(){
+  var s=localStorage.getItem("theme")||"dark";
+  document.documentElement.setAttribute("data-theme",s);
+  document.querySelectorAll("#themeBtn,.theme-toggle-btn,.theme-btn").forEach(function(b){b.innerHTML=s==="dark"?"&#9728;":"&#9790;";});
+})();
+</script>
+</body>
+</html>

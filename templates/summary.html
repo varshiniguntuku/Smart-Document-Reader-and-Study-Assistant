@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<script>
+(function(){var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summary – SmartDoc AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4ff; --card:rgba(255,255,255,0.9); --text:#0f172a; --muted:#64748b;
+  --border:rgba(15,23,42,0.08); --navbar-bg:rgba(240,244,255,0.9);
+  --input-bg:rgba(255,255,255,0.9); --result-bg:rgba(248,250,252,0.9);
+}
+[data-theme="dark"]{
+  --bg:#080c14; --card:rgba(15,23,42,0.8); --text:#f1f5f9; --muted:#64748b;
+  --border:rgba(255,255,255,0.07); --navbar-bg:rgba(8,12,20,0.9);
+  --input-bg:rgba(255,255,255,0.04); --result-bg:rgba(15,23,42,0.9);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background 0.4s,color 0.4s; }
+.bg-grid{ position:fixed; inset:0; z-index:0; background-image:linear-gradient(rgba(99,102,241,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.04) 1px,transparent 1px); background-size:60px 60px; }
+.orb{ position:fixed; border-radius:50%; filter:blur(100px); z-index:0; pointer-events:none; }
+.orb1{ width:500px; height:500px; background:rgba(99,102,241,0.1); top:-150px; right:-150px; }
+.orb2{ width:400px; height:400px; background:rgba(139,92,246,0.07); bottom:-150px; left:-150px; }
+.navbar{
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; height:64px;
+  background:var(--navbar-bg); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-brand{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-icon{ width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.nav-name{ font-size:17px; font-weight:800; color:var(--text); letter-spacing:-0.5px; }
+.nav-name span{ color:#818cf8; }
+.nav-right{ display:flex; gap:10px; align-items:center; }
+.back-btn{ padding:8px 16px; border-radius:10px; background:rgba(99,102,241,0.06); border:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:600; text-decoration:none; transition:0.2s; }
+.back-btn:hover{ background:rgba(99,102,241,0.12); color:var(--text); }
+.logout-link{ padding:8px 16px; border-radius:10px; background:rgba(99,102,241,0.06); border:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:600; text-decoration:none; transition:0.2s; }
+.logout-link:hover{ color:var(--text); }
+.main{ position:relative; z-index:1; max-width:900px; margin:0 auto; padding:40px 40px 80px; }
+.page-header{ margin-bottom:36px; }
+.page-header h1{ font-size:40px; font-weight:900; letter-spacing:-2px; margin-bottom:8px; }
+.page-header p{ color:#475569; font-size:15px; }
+.lang-bar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+.lang-label{ font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap; }
+.lang-chip{ padding:6px 14px; border-radius:999px; font-size:12px; font-weight:600; text-decoration:none; border:1px solid var(--border); color:var(--muted); background:var(--card); transition:all 0.2s; }
+.lang-chip:hover{ border-color:rgba(99,102,241,0.4); color:#6366f1; background:rgba(99,102,241,0.06); }
+.lang-chip.active{ background:rgba(99,102,241,0.15); border-color:rgba(99,102,241,0.4); color:#a5b4fc; font-weight:700; }
+.tabs{ display:flex; gap:6px; margin-bottom:28px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:5px; width:fit-content; }
+.tab{ padding:9px 20px; border-radius:10px; font-size:14px; font-weight:600; text-decoration:none; color:#64748b; transition:all 0.2s; }
+.tab.active{ background:rgba(99,102,241,0.2); color:#a5b4fc; border:1px solid rgba(99,102,241,0.3); }
+.tab:not(.active):hover{ color:#94a3b8; background:rgba(255,255,255,0.04); }
+.range-card{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 22px; margin-bottom:28px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.range-card label{ font-size:13px; font-weight:600; color:#64748b; }
+.range-card input{ width:70px; padding:8px 12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:9px; color:var(--text); font-size:14px; font-family:'Inter',sans-serif; outline:none; }
+.range-card input:focus{ border-color:rgba(99,102,241,0.5); }
+.range-submit{ padding:9px 18px; background:rgba(99,102,241,0.2); border:1px solid rgba(99,102,241,0.3); border-radius:10px; color:#a5b4fc; font-size:13px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; transition:0.2s; }
+.range-submit:hover{ background:rgba(99,102,241,0.3); }
+.range-badge{ background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.2); color:#818cf8; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; }
+.summary-card{ background:var(--card); border:1px solid var(--border); border-radius:20px; padding:36px; box-shadow:0 20px 60px rgba(0,0,0,0.3); margin-bottom:28px; }
+.summary-text{ font-size:16px; line-height:2; color:var(--text); white-space:pre-wrap; border-left:3px solid #6366f1; padding-left:24px; }
+
+/* AUDIO PLAYER */
+.audio-player{ display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:12px 18px; margin-bottom:20px; box-shadow:0 2px 12px rgba(0,0,0,0.06); flex-wrap:wrap; }
+.ap-play{ width:38px; height:38px; border-radius:50%; border:none; flex-shrink:0; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all 0.2s; box-shadow:0 4px 12px rgba(99,102,241,0.35); }
+.ap-play:hover{ transform:scale(1.08); box-shadow:0 6px 18px rgba(99,102,241,0.45); }
+.ap-time{ font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; min-width:80px; }
+.ap-seek-wrap{ flex:1; min-width:120px; position:relative; height:20px; display:flex; align-items:center; cursor:pointer; }
+.ap-track{ width:100%; height:4px; border-radius:999px; background:var(--border); position:relative; overflow:visible; }
+.ap-fill{ height:100%; border-radius:999px; width:0%; background:linear-gradient(90deg,#6366f1,#8b5cf6); pointer-events:none; }
+.ap-thumb{ position:absolute; top:50%; transform:translate(-50%,-50%); width:14px; height:14px; border-radius:50%; background:#6366f1; left:0%; box-shadow:0 0 0 3px rgba(99,102,241,0.25); pointer-events:none; transition:left 0.1s linear; }
+.ap-seek-wrap:hover .ap-thumb{ width:16px; height:16px; }
+.ap-speed{ padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:600; font-family:'Inter',sans-serif; cursor:pointer; outline:none; flex-shrink:0; }
+.ap-vol{ font-size:16px; color:var(--muted); flex-shrink:0; cursor:pointer; }
+.ap-vol:hover{ color:var(--text); }
+
+/* Sentence highlight */
+.sent-span{ border-radius:3px; transition:background 0.15s, color 0.15s; display:inline; }
+.sentence-highlight{ background:rgba(99,102,241,0.22); color:var(--text); padding:2px 4px; border-radius:4px; box-shadow:0 0 0 1px rgba(99,102,241,0.3); }
+
+/* Markdown render styles */
+.summary-text .md-h1,.summary-text .md-h2,.summary-text .md-h3{ font-weight:700; color:var(--text); margin:20px 0 6px; display:block; }
+.summary-text .md-h1{ font-size:17px; }
+.summary-text .md-h2{ font-size:16px; }
+.summary-text .md-h3{ font-size:15px; }
+.summary-text ul.md-list{ margin:4px 0 12px 20px; padding:0; }
+.summary-text ul.md-list li{ margin-bottom:5px; line-height:1.7; font-size:15px; color:var(--text); }
+.summary-text .md-para{ display:block; margin-bottom:10px; line-height:1.9; font-size:15px; }
+
+.export-row{ display:flex; gap:10px; flex-wrap:wrap; }
+.exp-btn{ padding:11px 20px; border-radius:12px; border:none; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:7px; transition:all 0.2s; font-family:'Inter',sans-serif; }
+.exp-txt{ background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); color:var(--text); }
+.exp-docx{ background:rgba(37,99,235,0.15); border:1px solid rgba(37,99,235,0.3); color:#93c5fd; }
+.exp-pdf{ background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); color:#fca5a5; }
+.exp-btn:hover{ transform:translateY(-2px); filter:brightness(1.2); }
+@media(max-width:600px){ .main{ padding:24px 20px 60px; } .navbar{ padding:0 20px; } .page-header h1{ font-size:30px; } }
+.theme-toggle-btn{ width:34px; height:34px; border-radius:9px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; transition:all 0.2s; flex-shrink:0; }
+.theme-toggle-btn:hover{ background:rgba(99,102,241,0.1); }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav class="navbar">
+  <a href="/home" class="nav-brand">
+    <div class="nav-icon">✦</div>
+    <div class="nav-name">SmartDoc <span>AI</span></div>
+  </a>
+  <div class="nav-right">
+    <a href="/home" class="back-btn">← Dashboard</a>
+    <button class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()">&#9728;</button>
+    <a href="/logout" class="logout-link">Sign out</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h1>📄 Summary</h1>
+    <p>{{ filename }}{% if page_range %} · {{ page_range }}{% endif %}</p>
+  </div>
+
+  <div class="tabs">
+    <a href="/summary?mode=simple&lang={{ lang or 'English' }}" class="tab {% if mode=='simple' %}active{% endif %}">Simple</a>
+    <a href="/summary?mode=detailed&lang={{ lang or 'English' }}" class="tab {% if mode=='detailed' %}active{% endif %}">Detailed</a>
+  </div>
+
+  <div class="lang-bar">
+    <span class="lang-label">🌐 Language:</span>
+    {% set languages = ['English','Hindi','Telugu','Tamil','French','German','Spanish','Japanese','Korean','Chinese'] %}
+    {% for l in languages %}
+    <a href="/summary?mode={{ mode }}&lang={{ l }}" class="lang-chip {% if (lang or 'English') == l %}active{% endif %}">{{ l }}</a>
+    {% endfor %}
+  </div>
+
+  <form class="range-card" method="POST" action="/summary_range">
+    <label>📑 Page range:</label>
+    <label>From</label>
+    <input type="number" name="start_page" value="1" min="1">
+    <label>to</label>
+    <input type="number" name="end_page" value="5" min="1">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <input type="hidden" name="lang" value="{{ lang or 'English' }}">
+    <button type="submit" class="range-submit">Summarize</button>
+    {% if page_range %}<span class="range-badge">{{ page_range }}</span>{% endif %}
+  </form>
+
+  <div class="summary-card">
+    {% if audio_ready %}
+    <div class="audio-player" id="audioPlayer">
+      <button class="ap-play" id="apPlay" onclick="apToggle()" title="Play / Pause">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+      </button>
+      <span class="ap-time" id="apTime">0:00 / 0:00</span>
+      <div class="ap-seek-wrap" id="apSeekWrap">
+        <div class="ap-track">
+          <div class="ap-fill" id="apFill"></div>
+          <div class="ap-thumb" id="apThumb"></div>
+        </div>
+      </div>
+      <span class="ap-vol" id="apVol" onclick="apToggleMute()" title="Mute / Unmute">🔊</span>
+      <select class="ap-speed" id="apSpeed" onchange="apChangeSpeed()">
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option>
+        <option value="1.5">1.5×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <audio id="summaryAudio" preload="auto">
+      <source src="/static/summary_audio.mp3" type="audio/mpeg">
+    </audio>
+    {% else %}
+    <div style="padding:10px 0 14px;font-size:13px;color:var(--muted);">🔇 Audio unavailable for this summary.</div>
+    {% endif %}
+    <div class="summary-text" id="summaryText">{{ summary }}</div>
+  </div>
+
+  <div class="export-row">
+    <a href="/export_summary?format=txt&mode={{ mode }}" class="exp-btn exp-txt">⬇ TXT</a>
+    <a href="/export_summary?format=docx&mode={{ mode }}" class="exp-btn exp-docx">⬇ DOCX</a>
+    <a href="/export_summary?format=pdf&mode={{ mode }}" class="exp-btn exp-pdf">⬇ PDF</a>
+  </div>
+</div>
+
+<script>
+function toggleTheme(){
+  var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",n);
+  localStorage.setItem("theme",n);
+  document.querySelectorAll("#themeBtn,.theme-toggle-btn,.theme-btn").forEach(function(b){b.innerHTML=n==="dark"?"&#9728;":"&#9790;";});
+}
+(function(){
+  var s=localStorage.getItem("theme")||"dark";
+  document.documentElement.setAttribute("data-theme",s);
+  document.querySelectorAll("#themeBtn,.theme-toggle-btn,.theme-btn").forEach(function(b){b.innerHTML=s==="dark"?"&#9728;":"&#9790;";});
+})();
+
+/* ── RENDER MARKDOWN ── */
+function renderMarkdown(){
+  var el=document.getElementById("summaryText");
+  if(!el) return;
+  var raw=el.innerText||el.textContent, lines=raw.split("\n"), html="", inList=false;
+  lines.forEach(function(line){
+    var t=line.trim();
+    if(!t){if(inList){html+="</ul>";inList=false;}return;}
+    if(t.startsWith("### ")){if(inList){html+="</ul>";inList=false;}html+='<span class="md-h3">'+t.slice(4)+'</span>';}
+    else if(t.startsWith("## ")){if(inList){html+="</ul>";inList=false;}html+='<span class="md-h2">'+t.slice(3)+'</span>';}
+    else if(t.startsWith("# ")){if(inList){html+="</ul>";inList=false;}html+='<span class="md-h1">'+t.slice(2)+'</span>';}
+    else if(/^[\*\-•]\s/.test(t)){if(!inList){html+='<ul class="md-list">';inList=true;}html+='<li>'+t.replace(/^[\*\-•]\s+/,"")+'</li>';}
+    else if(/^\d+\.\s/.test(t)){if(!inList){html+='<ul class="md-list">';inList=true;}html+='<li>'+t.replace(/^\d+\.\s+/,"")+'</li>';}
+    else{if(inList){html+="</ul>";inList=false;}html+='<span class="md-para">'+t+'</span>';}
+  });
+  if(inList) html+="</ul>";
+  el.innerHTML=html;
+}
+
+window.addEventListener("DOMContentLoaded",function(){
+  renderMarkdown();
+  initAudioPlayer();
+});
+
+/* ══════════════════════════════════════════════════════
+   AUDIO PLAYER — real MP3 file + timeupdate sync
+   Exactly the same approach as the index page audio
+   ══════════════════════════════════════════════════════ */
+var audio=null, sentences=[], sentTimings=[];
+var audioReady={{ 'true' if audio_ready else 'false' }};
+
+function initAudioPlayer(){
+  if(!audioReady) return;
+  audio=document.getElementById("summaryAudio");
+  if(!audio) return;
+
+  buildSentenceSpans();
+
+  audio.addEventListener("loadedmetadata",function(){ buildTimings(audio.duration); updateTime(); });
+  audio.addEventListener("timeupdate",function(){ updateBar(); updateTime(); highlightCurrent(); });
+  audio.addEventListener("ended",function(){ setPlayIcon(false); clearHighlight(); updateBar(); _lastHighlightIdx=-1; });
+  audio.addEventListener("play",function(){ setPlayIcon(true); });
+  audio.addEventListener("pause",function(){ setPlayIcon(false); });
+
+  /* seek bar */
+  var wrap=document.getElementById("apSeekWrap"), dragging=false;
+  function seekTo(e){
+    if(!audio.duration) return;
+    var r=wrap.getBoundingClientRect();
+    var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    audio.currentTime=Math.max(0,Math.min(x/r.width,1))*audio.duration;
+    _lastHighlightIdx=-1;  /* force re-highlight at new position */
+  }
+  wrap.addEventListener("mousedown",function(e){dragging=true;seekTo(e);});
+  document.addEventListener("mousemove",function(e){if(dragging)seekTo(e);});
+  document.addEventListener("mouseup",function(){dragging=false;});
+  wrap.addEventListener("touchstart",seekTo,{passive:true});
+  wrap.addEventListener("touchmove",function(e){e.preventDefault();seekTo(e);},{passive:false});
+}
+
+function buildSentenceSpans(){
+  var el=document.getElementById("summaryText");
+  sentences=[];
+  var idx=0;
+
+  /* Walk ALL direct children in DOM order so headings and paragraphs
+     are indexed in the exact sequence they appear on screen */
+  el.querySelectorAll(".md-h1,.md-h2,.md-h3,.md-para,li").forEach(function(node){
+    var raw=node.innerText.trim();
+    if(!raw) return;
+
+    var isHeading=node.classList.contains("md-h1")||
+                  node.classList.contains("md-h2")||
+                  node.classList.contains("md-h3");
+
+    if(isHeading){
+      /* Headings are a single span — no sentence-splitting */
+      node.innerHTML='<span class="sent-span" data-sidx="'+idx+'">'+escHtml(raw)+'</span>';
+      sentences.push({text:raw,idx:idx});
+      idx++;
+    } else {
+      /* Paragraphs and list items — split into sentences */
+      var parts=raw.match(/[^.!?…]+[.!?…]*["']?/g)||[raw];
+      var html="";
+      parts.forEach(function(s){
+        s=s.trim();
+        if(s.length<2) return;
+        html+='<span class="sent-span" data-sidx="'+idx+'">'+escHtml(s)+'</span> ';
+        sentences.push({text:s,idx:idx});
+        idx++;
+      });
+      node.innerHTML=html;
+    }
+  });
+}
+
+function buildTimings(totalDuration){
+  if(!totalDuration||sentences.length===0) return;
+  var totalWords=sentences.reduce(function(a,s){return a+s.text.split(/\s+/).length;},0);
+  sentTimings=[];
+  var t=0;
+  sentences.forEach(function(s){
+    var words=s.text.split(/\s+/).length;
+    var dur=(words/Math.max(totalWords,1))*totalDuration;
+    sentTimings.push({start:t,end:t+dur});
+    t+=dur;
+  });
+}
+
+var _lastHighlightIdx = -1;
+var _userScrolledAt = 0;          /* timestamp of last manual scroll */
+var _autoScrollDelay = 4000;      /* ms to wait after manual scroll before resuming auto-scroll */
+
+/* Detect manual scroll and record the time */
+window.addEventListener("scroll", function(){
+  _userScrolledAt = Date.now();
+}, { passive: true });
+
+function highlightCurrent(){
+  if(!audio||sentences.length===0||sentTimings.length===0) return;
+  var ct=audio.currentTime, activeIdx=-1;
+  for(var i=0;i<sentTimings.length;i++){
+    if(ct>=sentTimings[i].start&&ct<sentTimings[i].end){activeIdx=sentences[i].idx;break;}
+  }
+  if(activeIdx===-1&&ct>0) activeIdx=sentences[sentences.length-1].idx;
+
+  /* Only update DOM when sentence actually changes */
+  if(activeIdx===_lastHighlightIdx) return;
+  _lastHighlightIdx=activeIdx;
+
+  clearHighlight();
+  if(activeIdx>=0){
+    var span=document.querySelector('.sent-span[data-sidx="'+activeIdx+'"]');
+    if(span){
+      span.classList.add("sentence-highlight");
+      /* Only auto-scroll if user hasn't manually scrolled in the last 4 seconds */
+      if(Date.now()-_userScrolledAt > _autoScrollDelay){
+        span.scrollIntoView({behavior:"smooth", block:"nearest"});
+      }
+    }
+  }
+}
+
+function clearHighlight(){
+  document.querySelectorAll(".sentence-highlight").forEach(function(el){el.classList.remove("sentence-highlight");});
+}
+
+function updateBar(){
+  if(!audio) return;
+  var pct=audio.duration?audio.currentTime/audio.duration:0;
+  pct=Math.min(Math.max(pct,0),1);
+  document.getElementById("apFill").style.width=(pct*100)+"%";
+  document.getElementById("apThumb").style.left=(pct*100)+"%";
+}
+
+function updateTime(){
+  if(!audio) return;
+  document.getElementById("apTime").textContent=fmt(audio.currentTime)+" / "+fmt(audio.duration||0);
+}
+
+function fmt(s){
+  s=Math.round(s||0);
+  var m=Math.floor(s/60),sec=s%60;
+  return m+":"+(sec<10?"0":"")+sec;
+}
+
+function apToggle(){if(!audio)return; if(audio.paused)audio.play();else audio.pause();}
+
+function setPlayIcon(playing){
+  var btn=document.getElementById("apPlay");
+  if(!btn) return;
+  btn.innerHTML=playing
+    ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+    :'<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>';
+}
+
+function apToggleMute(){
+  if(!audio) return;
+  audio.muted=!audio.muted;
+  document.getElementById("apVol").textContent=audio.muted?"🔇":"🔊";
+}
+
+function apChangeSpeed(){
+  if(!audio) return;
+  audio.playbackRate=parseFloat(document.getElementById("apSpeed").value)||1;
+}
+
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+</script>
+</body>
+</html>

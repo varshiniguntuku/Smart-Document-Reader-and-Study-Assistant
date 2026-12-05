@@ -1,0 +1,11 @@
+Flask
+gTTS
+deep-translator
+groq
+pdfplumber
+python-dotenv
+Pillow
+pytesseract
+pdf2image
+python-docx
+reportlab

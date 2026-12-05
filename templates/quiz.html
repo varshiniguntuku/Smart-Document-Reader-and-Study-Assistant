@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<script>
+(function(){var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();
+</script>
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – SmartDoc AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4ff; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+  --border:rgba(15,23,42,0.1); --navbar-bg:rgba(240,244,255,0.92);
+  --input-bg:#f8fafc; --opt-text:#374151; --opt-bg:#f8fafc;
+  --card-shadow:rgba(15,23,42,0.06);
+}
+[data-theme="dark"]{
+  --bg:#080c14; --card:rgba(15,23,42,0.85); --text:#f1f5f9; --muted:#64748b;
+  --border:rgba(255,255,255,0.08); --navbar-bg:rgba(8,12,20,0.92);
+  --input-bg:rgba(255,255,255,0.05); --opt-text:#94a3b8; --opt-bg:rgba(255,255,255,0.03);
+  --card-shadow:rgba(0,0,0,0.3);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background 0.4s,color 0.4s; }
+.bg-grid{ position:fixed; inset:0; z-index:0; background-image:linear-gradient(rgba(99,102,241,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.04) 1px,transparent 1px); background-size:60px 60px; }
+.orb{ position:fixed; border-radius:50%; filter:blur(100px); z-index:0; pointer-events:none; }
+.orb1{ width:500px; height:500px; background:rgba(99,102,241,0.1); top:-150px; right:-150px; }
+.orb2{ width:400px; height:400px; background:rgba(34,197,94,0.06); bottom:-150px; left:-150px; }
+
+.navbar{
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; height:64px;
+  background:var(--navbar-bg); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-brand{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-icon{ width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.nav-name{ font-size:17px; font-weight:800; color:var(--text); letter-spacing:-0.5px; }
+.nav-name span{ color:#818cf8; }
+.nav-right{ display:flex; gap:10px; }
+.nav-btn{ padding:8px 16px; border-radius:10px; background:rgba(99,102,241,0.06); border:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:600; text-decoration:none; transition:0.2s; cursor:pointer; font-family:'Inter',sans-serif; }
+.nav-btn:hover{ background:rgba(99,102,241,0.12); color:var(--text); }
+
+.main{ position:relative; z-index:1; max-width:820px; margin:0 auto; padding:36px 40px 80px; }
+
+/* PROGRESS HEADER */
+.quiz-header{ margin-bottom:32px; }
+.quiz-header h1{ font-size:36px; font-weight:900; letter-spacing:-1.5px; margin-bottom:6px; }
+.quiz-header p{ color:var(--muted); font-size:14px; }
+
+.progress-bar-wrap{
+  background:var(--border); border-radius:999px; height:6px;
+  overflow:hidden; margin:20px 0 12px;
+}
+.progress-bar-fill{
+  height:100%; background:linear-gradient(90deg,#6366f1,#8b5cf6);
+  border-radius:999px; transition:width 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.progress-info{ display:flex; justify-content:space-between; align-items:center; }
+.progress-text{ font-size:13px; color:var(--muted); font-weight:600; }
+.step-dots{ display:flex; gap:6px; flex-wrap:wrap; }
+.step-dot{
+  width:28px; height:28px; border-radius:8px;
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; cursor:pointer; transition:all 0.2s;
+  background:var(--card); color:var(--muted);
+}
+.step-dot:hover{ border-color:rgba(99,102,241,0.4); color:#818cf8; }
+.step-dot.answered{ background:rgba(99,102,241,0.2); border-color:rgba(99,102,241,0.4); color:#a5b4fc; }
+
+/* QUESTION CARD */
+.q-card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:20px; padding:28px; margin-bottom:16px;
+  transition:all 0.3s; animation:fadeUp 0.4s ease both;
+  box-shadow:0 4px 20px var(--card-shadow);
+}
+@keyframes fadeUp{ from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+.q-card:hover{ border-color:rgba(99,102,241,0.2); }
+
+.q-label{ font-size:11px; font-weight:700; color:#6366f1; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+.q-text{ font-size:16px; font-weight:600; color:var(--text); line-height:1.6; margin-bottom:20px; }
+
+.options{ display:flex; flex-direction:column; gap:10px; }
+.option-label{
+  display:flex; align-items:center; gap:14px;
+  padding:14px 18px; border-radius:14px;
+  border:1px solid var(--border);
+  background:var(--opt-bg);
+  cursor:pointer; transition:all 0.2s;
+  color:var(--opt-text); font-size:14px; font-weight:500;
+}
+.option-label:hover{ background:rgba(99,102,241,0.08); border-color:rgba(99,102,241,0.25); color:var(--text); }
+.option-label:has(input:checked){ background:rgba(99,102,241,0.12); border-color:rgba(99,102,241,0.4); color:#4f46e5; }
+[data-theme="dark"] .option-label:has(input:checked){ color:#c7d2fe; }
+.option-label input{ display:none; }
+.opt-letter{
+  width:28px; height:28px; border-radius:8px; flex-shrink:0;
+  background:var(--input-bg); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; color:var(--muted); transition:0.2s;
+}
+.option-label:has(input:checked) .opt-letter{ background:rgba(99,102,241,0.2); border-color:rgba(99,102,241,0.5); color:#6366f1; }
+[data-theme="dark"] .option-label:has(input:checked) .opt-letter{ color:#a5b4fc; }
+
+/* SUBMIT */
+.submit-wrap{ text-align:center; margin-top:32px; }
+.submit-btn{
+  padding:16px 48px; border:none; border-radius:16px;
+  background:linear-gradient(135deg,#6366f1,#4f46e5);
+  color:white; font-size:16px; font-weight:700; cursor:pointer;
+  font-family:'Inter',sans-serif; transition:all 0.3s;
+  box-shadow:0 8px 24px rgba(99,102,241,0.3);
+}
+.submit-btn:hover{ transform:translateY(-3px); box-shadow:0 16px 32px rgba(99,102,241,0.4); }
+
+@media(max-width:600px){ .main{ padding:24px 20px 60px; } .navbar{ padding:0 20px; } }
+
+.theme-toggle-btn{
+  width:34px; height:34px; border-radius:9px;
+  border:1px solid var(--border); background:var(--card);
+  color:var(--text); cursor:pointer; font-size:15px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s; flex-shrink:0;
+}
+.theme-toggle-btn:hover{ background:rgba(99,102,241,0.1); }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav class="navbar">
+  <a href="/home" class="nav-brand">
+    <div class="nav-icon">✦</div>
+    <div class="nav-name">SmartDoc <span>AI</span></div>
+  </a>
+  <div class="nav-right">
+    <a href="/home" class="nav-btn">← Dashboard</a>
+    <button class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()">&#9728;</button>
+    <a href="/logout" class="nav-btn">Sign out</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="quiz-header">
+    <h1>🧠 Quiz Time</h1>
+    <p>Answer all questions, then submit to see your results with explanations.</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-info">
+    <div class="progress-text"><span id="answeredCount">0</span> / {{ quiz|length }} answered</div>
+    <div class="step-dots">
+      {% for i in range(quiz|length) %}
+      <div class="step-dot" id="dot{{ i }}" onclick="scrollToQ({{ i }})">{{ i+1 }}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <br>
+
+  <form action="/score" method="POST">
+    {% for i in range(quiz|length) %}
+    <div class="q-card" id="qcard{{ i }}">
+      <div class="q-label">Question {{ i+1 }} of {{ quiz|length }}</div>
+      <div class="q-text">{{ quiz[i][0] }}</div>
+      <div class="options">
+        {% for j in range(4) %}
+        <label class="option-label">
+          <input type="radio" name="q{{ i }}" value="{{ ['A','B','C','D'][j] }}" onchange="markAnswered({{ i }})">
+          <span class="opt-letter">{{ ['A','B','C','D'][j] }}</span>
+          {{ quiz[i][1][j] }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="submit-wrap">
+      <button type="submit" class="submit-btn">Submit Quiz →</button>
+    </div>
+  </form>
+</div>
+
+
+
+
+
+
+<script>
+var total = {{ quiz|length }};
+var answered = new Set();
+
+function markAnswered(i){
+  answered.add(i);
+  var dot = document.getElementById("dot"+i);
+  if(dot) dot.classList.add("answered");
+  document.getElementById("answeredCount").textContent = answered.size;
+  document.getElementById("progressFill").style.width = (answered.size/total*100)+"%";
+}
+
+function scrollToQ(i){
+  var el = document.getElementById("qcard"+i);
+  if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function toggleTheme(){
+  var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",n);
+  localStorage.setItem("theme",n);
+  document.querySelectorAll("#themeBtn,.theme-toggle-btn,.theme-btn").forEach(function(b){b.innerHTML=n==="dark"?"&#9728;":"&#9790;";});
+}
+(function(){
+  var s=localStorage.getItem("theme")||"dark";
+  document.documentElement.setAttribute("data-theme",s);
+  document.querySelectorAll("#themeBtn,.theme-toggle-btn,.theme-btn").forEach(function(b){b.innerHTML=s==="dark"?"&#9728;":"&#9790;";});
+})();
+</script>
+</body>
+</html>
